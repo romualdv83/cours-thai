@@ -53,11 +53,12 @@ if(nx>=0)app.append(btn('▶ Continuer : leçon '+(nx+1),()=>lesson(nx),'full'))
 app.append(btn('🎵 Les tons et les accents',tons,'full'),btn('🔤 Les 44 consonnes',alphabet,'full'),btn('📖 Textes à lire',texts,'full'),btn('🔁 Mes erreurs ('+(P.err||[]).length+')',errors,'full'));
 M.forEach((m,i)=>{const d=add('details');d.open=nx>=0&&L[nx].m==i+1;d.append(el('summary',(i+1)+'. '+m+' ('+L.filter(l=>l.m==i+1).length+' leçons)'));L.forEach((l,j)=>{if(l.m==i+1)d.append(btn((P[key(j)]?'✅ ':'')+'Leçon '+(j+1)+' : '+l.t,()=>lesson(j),'full'))});d.append(btn((P['m'+i]?'✅ ':'📝 ')+'Bilan du module '+(i+1),()=>quiz(L.filter(l=>l.m==i+1&&!l.r),20,.8,'m'+i),'full'),btn('👂 Écoute',()=>listen(L.filter(l=>l.m==i+1)),'full'),btn('✍️ Écrire de mémoire',()=>dictee(L.filter(l=>l.m==i+1)),'full'))})}
 function lesson(j){const l=L[j];clear();app.append(btn('← Sommaire',home));add('h2','Leçon '+(j+1)+' : '+l.t);
-if(l.s.length){add('h3','Signes');l.s.forEach(([c,s,n])=>card(c,s,n,c.length>1&&c[0]=='อ'?null:c))}
+if(l.s.length){add('h3','Signes');l.s.forEach(([c,s,n])=>{card(c,s,n,c.length>1&&c[0]=='อ'?null:c);exemple(c)})}
 add('h3','Mots');app.append(btn('🎵 Que veulent dire les accents ?',tons));l.w.forEach(([t,p,f])=>card(t,p,f,t));
 const[gt,gx,th,ph,fr]=l.g;add('h3','Grammaire : '+gt);add('p',gx);card(th,ph,fr,th);
 add('h3','Écris au doigt');add('p','Commence par la petite boucle quand la lettre en a une, puis continue sans lever le doigt si possible.');trace([...l.s.map(x=>x[0]),...l.w.map(x=>x[0])]);
 app.append(btn('👂 Écoute',()=>listen([l]),'full'),btn('✍️ Écrire de mémoire',()=>dictee([l]),'full'));app.append(btn('Fiche de synthèse',()=>fiche(j),'full'),btn('Bilan de la leçon',()=>quiz([l],l.r?10:5,.8,key(j)),'full'))}
+function exemple(c){if(!NOMS[c])return;const w=NOMS[c].split(' ')[1],f=AB.split(';').map(x=>x.split('|')).find(x=>x[0]===c),ph=f[1].slice(f[1].indexOf(' ')+1);app.lastChild.querySelector('div:nth-child(2)').append(el('br'),btn('🔊 Exemple : '+w+' « '+ph+' » '+f[2],()=>say(w)))}
 function trace(list){let i=0;const c=el('canvas');c.width=600;c.height=300;const x=c.getContext('2d');
 const draw=()=>{x.clearRect(0,0,600,300);x.fillStyle='#8885';x.textAlign='center';x.textBaseline='middle';x.font=(list[i].length>4?90:150)+'px sans-serif';x.fillText(list[i],300,155)};
 let on=false;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*300/r.height]};
