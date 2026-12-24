@@ -17,7 +17,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille Vallarcher · 40 membres<small>version 8<i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
+add('div','titre',`Famille Vallarcher · 40 membres<small><b>version 8.1</b><i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Les preuves</button>');bar.className='barre';
 const g=vue.querySelector('g'),[bx,by,bw,bh]=D.box;
@@ -52,3 +52,11 @@ b3.onclick=()=>{hide();const o=main.classList.toggle('open');b1.hidden=o;b3.text
 addEventListener('resize',draw);
 me();
 })();
+
+// nouvelle version en ligne ? on le signale
+const ICI='8.1';let maj;
+async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
+ if(n===ICI||!/^[0-9.]+$/.test(n))return;
+ if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
+ maj.textContent='🔄 Nouvelle version '+n+' : mettre à jour';maj.onclick=()=>location.replace('./?v='+n)}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifie()});setInterval(verifie,600000);verifie();
