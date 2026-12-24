@@ -17,9 +17,9 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · 87 membres<small><b>version 10.10</b><i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
+add('div','titre',`Famille VALLARCHER · 87 membres<small><b>version 10.11</b><i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
 const fiche=add('div','fiche');
-const bar=add('div','','<button>Tout voir</button><button>Les preuves</button>');bar.className='barre';
+const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
 const g=vue.querySelector('g'),[bx,by,bw,bh]=D.box;
 let s=1,x=0,y=0;
 const MIN=()=>Math.min(innerWidth/bw,innerHeight/bh)*.8,MAX=6;
@@ -51,15 +51,15 @@ vue.addEventListener('pointerup',up);vue.addEventListener('pointercancel',up);
 vue.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
 // Safari iOS : empêcher le zoom de la page entière
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(!main.classList.contains('open'))e.preventDefault()}));
-const [b1,b3]=bar.children;
+const [b1,b3,b4]=bar.children;b4.onclick=()=>location.href='synthese.html';
 b1.onclick=()=>{hide();all()};
-b3.onclick=()=>{hide();const o=main.classList.toggle('open');b1.hidden=o;b3.textContent=o?'← Retour à l’arbre':'Les preuves'};
+b3.onclick=()=>{hide();const o=main.classList.toggle('open');b1.hidden=b4.hidden=o;b3.textContent=o?'← Retour à l’arbre':'Les preuves'};
 addEventListener('resize',draw);
 me();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='10.10';let maj;
+const ICI='10.11';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
