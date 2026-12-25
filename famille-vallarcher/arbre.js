@@ -17,7 +17,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · 115 membres<small><b>version 10.34</b><i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
+add('div','titre',`Famille VALLARCHER · 115 membres<small><b>version 10.35</b><i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
 const g=vue.querySelector('g'),[bx,by,bw,bh]=D.box;
@@ -118,20 +118,19 @@ function secteur(n){const g=Math.min(.8,(n.a1-n.a0)/8),a=n.a0+g,b=n.a1-g,x=b-a>1
  return `M${PT(n.r1-1,a)}A${n.r1-1} ${n.r1-1} 0 ${x} 1 ${PT(n.r1-1,b)}L${PT(n.r0+1,b)}A${n.r0+1} ${n.r0+1} 0 ${x} 0 ${PT(n.r0+1,a)}Z`}
 const COUL=[['#B5D4F4','#CFE4F8'],['#F4C0D1','#F9D7E2']];
 const fond=n=>!n.haut?'#9FE1CB':n.br===null?'#FAC775':COUL[n.br%2][Math.round((n.r0-R0)/RA)%2];
+// texte courbé : chaque ligne suit l'arc de sa case, à l'endroit en haut comme en bas
+const cx2=document.createElement('canvas').getContext('2d');
+const larg=t=>{cx2.font='100px system-ui';return cx2.measureText(t).width/100};
+let uid=0;
 function etiquette(n){
- const m=(n.a0+n.a1)/2,r=(n.r0+n.r1)/2,arc=r*(n.a1-n.a0)*Math.PI/180-4,ep=n.r1-n.r0-6;
- const ks=n.f?n.f.p:[n.k];
- const essais=[ks.map(court),ks.flatMap(k=>aNom(k)?[prenoms(k),patro(k)]:[nom(k)]),ks.flatMap(k=>nom(k).split(' '))].map(lignes=>{
-  const L=Math.max(...lignes.map(t=>t.length)),h=lignes.length;
-  const tang=Math.min(11,arc/(L*.62),ep/(h*1.12)),rad=Math.min(11,ep/(L*.62),arc/(h*1.12));
-  return {lignes,h,t:tang>=rad,f:Math.max(tang,rad)}});
- const {lignes,h,t,f}=essais.reduce((a,b)=>b.f>a.f?b:a),fs=Math.max(f,2.5);
- let rot=t?m+90:m;rot=((rot%360)+360)%360;if(rot>90&&rot<270)rot-=180;
- const [x,y]=PT(r,m).split(' ');
- return `<g transform="translate(${x} ${y}) rotate(${rot.toFixed(1)})" font-size="${fs.toFixed(1)}">`+lignes.map((l,i)=>`<text y="${((i-(h-1)/2)*fs*1.1+fs*.35).toFixed(1)}">${esc(l)}</text>`).join('')+'</g>'}
+ const ks=n.f?n.f.p:[n.k],rm=(n.r0+n.r1)/2,ouv=n.a1-n.a0,ep=n.r1-n.r0-8,sens=n.haut?1:-1;
+ const {l,f}=[ks.map(nom),ks.flatMap(k=>aNom(k)?[prenoms(k),patro(k)]:[nom(k)]),ks.flatMap(k=>nom(k).split(' '))].map(l=>({l,f:Math.min(12,ep/(l.length*1.15),(rm*ouv*Math.PI/180-10)/Math.max(...l.map(larg)))})).reduce((a,b)=>b.f>a.f?b:a);
+ const fs=Math.max(f,2.5),g=Math.min(1,ouv/10),a=n.haut?n.a0+g:n.a1-g,b=n.haut?n.a1-g:n.a0+g;
+ return l.map((t,i)=>{const r=rm+sens*((l.length-1)/2-i)*fs*1.12-sens*fs*.34,id='arc'+(++uid);
+  return `<path id="${id}" fill="none" d="M${PT(r,a)}A${r.toFixed(1)} ${r.toFixed(1)} 0 ${ouv>180?1:0} ${n.haut?1:0} ${PT(r,b)}"/><text font-size="${fs.toFixed(2)}"><textPath href="#${id}" startOffset="50%">${esc(t)}</textPath></text>`}).join('')}
 function svgRoue(mini,marque,pointille){
  let h='';
- noeuds.forEach((n,i)=>{h+=`<path d="${secteur(n)}" data-n="${i}" fill="${mini?'#B3B3B3':fond(n)}"/>`;if(!mini)h+=etiquette(n)});
+ noeuds.forEach((n,i)=>{h+=`<path d="${secteur(n)}" data-n="${i}" fill="${mini?'#B3B3B3':fond(n)}"/>`});if(!mini)noeuds.forEach(n=>h+=etiquette(n));
  h+=`<circle r="${R0-1}" data-c="1" fill="${mini?'#878787':'#FAEEDA'}"/>`;
  if(!mini){const l=centre.p.flatMap(k=>aNom(k)?[prenoms(k),patro(k)]:[nom(k)]),fs=Math.min(12,(R0*1.7)/(Math.max(...l.map(t=>t.length))*.66));h+=l.map((t,i)=>`<text font-size="${fs.toFixed(1)}" font-weight="700" y="${((i-(l.length-1)/2)*fs*1.2+fs*.35).toFixed(1)}">${esc(t)}</text>`).join('')}
  else if(marque!==undefined){const st=`fill="#c2410c" stroke="#c2410c" stroke-width="${rayonMax/22}"`+(pointille?` fill-opacity=".35" stroke-dasharray="${rayonMax/16} ${rayonMax/24}"`:'');
@@ -240,7 +239,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='10.34';let maj;
+const ICI='10.35';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
