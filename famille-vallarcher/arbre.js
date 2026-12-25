@@ -17,7 +17,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · 115 membres<small><b>version 10.35</b><i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
+add('div','titre',`Famille VALLARCHER · 115 membres<small><b>version 10.36</b><i style="background:var(--V)"></i>vérifié<i style="background:var(--F)"></i>famille</small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
 const g=vue.querySelector('g'),[bx,by,bw,bh]=D.box;
@@ -152,9 +152,15 @@ st2.textContent=`#onglets{position:fixed;left:0;right:0;top:calc(46px + env(safe
 #roue{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #roue svg{width:100%;height:100%;display:block;text-anchor:middle;fill:#1f1f1f;font-family:system-ui,sans-serif;cursor:pointer}#roue text{pointer-events:none}
 #aide{position:absolute;left:0;right:0;top:2px;text-align:center;font:12px system-ui;color:var(--mut);pointer-events:none;background:var(--bg,#f7f4ee);padding:2px 0 4px}
-#famille,#liste{overflow:auto;padding:8px 10px 140px}
+#liste{overflow:auto;padding:8px 10px 140px}
+#famille{overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#arbreF{width:100%;height:100%;display:block;text-anchor:middle;font-family:system-ui,sans-serif;cursor:pointer}
+#arbreF .traits path{fill:none;stroke:var(--mut);stroke-width:1.4}
+#arbreF rect{fill:var(--card);stroke:var(--edge);stroke-width:1.2}#arbreF .fort rect{stroke:var(--F);stroke-width:2.2}
+#arbreF text{fill:var(--ink);pointer-events:none}#arbreF .dt{fill:var(--mut)}#arbreF .plus rect{stroke-dasharray:3 2}
+.fg{position:absolute;left:8px;top:6px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .tete{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-#mini{width:78px;height:78px;flex:none;border:1px solid var(--edge);border-radius:14px;background:var(--card);padding:4px;cursor:pointer}
+#mini{position:absolute;right:8px;top:6px;width:78px;height:78px;flex:none;border:1px solid var(--edge);border-radius:14px;background:var(--card);padding:4px;cursor:pointer}
 .b{font:600 13px system-ui;padding:8px 11px;border-radius:16px;border:1px solid var(--edge);background:var(--card);color:var(--ink)}
 .haut{display:flex;gap:6px;justify-content:center}.haut button{flex:1;min-width:0;font:12px system-ui;color:var(--mut);background:var(--card);border:1px dashed var(--mut);border-top:0;border-radius:0 0 12px 12px;padding:8px 6px}
 .fil{width:1px;height:14px;background:var(--mut);margin:0 auto}
@@ -187,25 +193,54 @@ function rzoom(k,cx,cy){const n=Math.min(10,Math.max(.25,rs*k));rx=cx-(cx-rx)*n/
 function dessineRoue(){construire(centre);rg.innerHTML=svgRoue(false)}
 function voir(v){vueActive=v;hide();vue.style.visibility=v==='arbre'?'':'hidden';roue.hidden=v!=='roue';vfam.hidden=v!=='fam';vliste.hidden=v!=='liste';
  [...onglets.children].forEach((b,i)=>b.classList.toggle('on',i===['roue','liste','arbre'].indexOf(v)));
- bar.children[0].hidden=!(v==='arbre'||v==='roue');bar.children[0].textContent=v==='roue'?'Recadrer':'Tout voir';
+ bar.children[0].hidden=v==='liste';bar.children[0].textContent=v==='arbre'?'Tout voir':'Recadrer';
  if(v==='arbre')all()}
 function ouvrirPers(k){const u=unions(k).sort((a,b)=>b.k.length-a.k.length);u.length?ouvrir(u[0],k):show(IK(k))}
 const carte=k=>`<button class="pers" data-p="${k}">${esc(nom(k))}<small>${dates(k)}</small></button>`;
-function ouvrir(f,via){courante=f;voir('fam');
- const haut=f.p.map(k=>({k,g:parF(k)})).filter(x=>x.g);
- const fratrie=k=>{const g=k&&parF(k);if(!g)return[];return g.k.filter(x=>x!==k).map(x=>unions(x)[0]).filter((h,i,a)=>h&&h!==f&&a.indexOf(h)===i)};
- const cote=(k,cl)=>`<div class="cote ${cl}">${fratrie(k).slice(0,3).map(h=>`<button data-f="${h.i}">${esc(titreF(h))}</button>`).join('')}</div>`;
- const autres=f.p.flatMap(k=>unions(k).filter(h=>h!==f).map(h=>({k,h})));
- const pos=ou(f);
- const g=cote(f.p[0],'g'),d=cote(f.p[1],'d');
- vfam.innerHTML=`<div class="tete"><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><button class="b" data-r="1">← La roue</button><button class="b" data-ctr="1">Centrer la roue ici</button></div>
- <svg id="mini" data-r="1" viewBox="${[-rayonMax*1.08,-rayonMax*1.08,rayonMax*2.16,rayonMax*2.16].join(' ')}" role="img" aria-label="Position de cette famille dans la roue">${pos?svgRoue(true,pos.i,pos.proche):svgRoue(true)}</svg></div>
- ${haut.length?`<div class="haut">${haut.map(x=>`<button data-f="${x.g.i}">↑ Parents de ${esc(court(x.k))}<br><b>${esc(titreF(x.g))}</b></button>`).join('')}</div><div class="fil"></div>`:''}
- <div class="milieu">${g}<div class="centre"><div class="couple">${f.p.map(carte).join('')}</div>
- ${f.m?`<div class="mar">Mariage : ${f.m}</div>`:''}
- ${autres.length?`<div class="autres">${autres.map(x=>`<button class="b" data-f="${x.h.i}">Aussi : ${esc(x.h.p.filter(k=>k!==x.k).map(court).join('')||'enfant de '+court(x.k))}</button>`).join('')}</div>`:''}
- ${f.k.length?`<div class="fil"></div><div class="enfants">${f.k.map(k=>{const u=unions(k).sort((a,b)=>b.k.length-a.k.length)[0];return `<div class="enfant">${carte(k)}${u?`<button class="suite" data-f="${u.i}">↓ sa famille</button>`:''}</div>`}).join('')}</div>`:''}</div>${d}</div>`;
- const m=vfam.querySelector('#mini'),bb=m.getBBox(),c=Math.max(bb.width,bb.height)*1.06;m.setAttribute('viewBox',[bb.x+bb.width/2-c/2,bb.y+bb.height/2-c/2,c,c].join(' '));vfam.scrollTop=0}
+// vue famille : un arbre classique (parents, couple et fratries, enfants)
+vfam.innerHTML=`<svg id="arbreF" xmlns="http://www.w3.org/2000/svg" aria-label="Arbre de la famille"><g></g></svg>
+<div class="fg"><button class="b" data-r="1">← La roue</button><button class="b" data-ctr="1">Centrer la roue ici</button></div><svg id="mini" data-r="1" role="img" aria-label="Position de cette famille dans la roue"></svg>`;
+const fsvg=vfam.querySelector('#arbreF'),fg=fsvg.querySelector('g');let fs_=1,fx=0,fy=0,cadre={x0:0,x1:0,y0:0,y1:0};
+const fdraw=()=>fg.setAttribute('transform',`translate(${fx} ${fy}) scale(${fs_})`);
+function fzoom(k,cx,cy){const n=Math.min(4,Math.max(.2,fs_*k));fx=cx-(cx-fx)*n/fs_;fy=cy-(cy-fy)*n/fs_;fs_=n;fdraw()}
+function fajuste(){const W=fsvg.clientWidth,H=fsvg.clientHeight,c=cadre;
+ fs_=Math.max(.68,Math.min(1.15,(W-12)/(c.x1-c.x0),(H-200)/(c.y1-c.y0)));fx=W/2-(c.x0+c.x1)/2*fs_;fy=108-c.y0*fs_;fdraw()}
+const BW=104,BH=70,PAS=BW+10;
+function lignesDe(t,max){const out=[];t.split(' ').forEach(m=>{const d=out.length-1;if(d>=0&&larg(out[d]+' '+m)*12<=max)out[d]+=' '+m;else out.push(m)});return out}
+function boite(k,x,y,attr,fort){const pr=aNom(k)?prenoms(k):nom(k),nm=aNom(k)?patro(k):'';
+ const l=lignesDe(pr,BW-8).slice(0,2).map(t=>[t,12,400]);if(nm)l.push([nm,12,700]);const d=dates(k);if(d)l.push([d,10,400]);
+ let yy=y+(BH-l.length*14)/2+11;
+ return `<g ${attr} class="bx${fort?' fort':''}"><rect x="${x-BW/2}" y="${y}" width="${BW}" height="${BH}" rx="9"/>`+l.map(([t,g,w])=>{const c=Math.min(g,(BW-6)/larg(t));const r=`<text x="${x}" y="${yy}" font-size="${c.toFixed(1)}" font-weight="${w}"${g===10?' class="dt"':''}>${esc(t)}</text>`;yy+=14;return r}).join('')+'</g>'}
+function ouvrir(f){courante=f;voir('fam');hide();
+ let h='',l='';const xs=[],trait=d=>l+=`<path d="${d}"/>`;
+ const duo=f.p.length===2,px=duo?[-(BW+8),BW+8]:[0];
+ const Y0=0,Y1=132,Y2=Y1+BH+112;let haut=Y1;
+ const fiche=k=>`data-fi="${k}"`,pers=k=>`data-p="${k}"`;
+ f.p.forEach((k,i)=>{const x=px[i],g=parF(k);h+=boite(k,x,Y1,fiche(k),true);xs.push(x);
+  if(g){haut=Y0;
+   const gx=g.p.length===2?[x-BW/2-2,x+BW/2+2]:[x];g.p.forEach((q,j)=>{h+=boite(q,gx[j],Y0,`data-f="${g.i}"`);xs.push(gx[j])});
+   const dep=g.p.length===2?Y0+BH/2:Y0+BH;if(g.p.length===2)trait(`M${gx[0]+BW/2} ${dep}H${gx[1]-BW/2}`);
+   const bus=Y1-22,sens=duo&&i===1?1:-1,fr=g.k.filter(q=>q!==k&&!f.p.includes(q));
+   trait(`M${x} ${dep}V${Y1}`);
+   fr.forEach((q,j)=>{const qx=x+sens*(j+1)*PAS;h+=boite(q,qx,Y1,pers(q));trait(`M${x} ${bus}H${qx}V${Y1}`)})}
+  // autres unions de cette personne
+  unions(k).filter(u=>u!==f).forEach((u,j)=>{const a=u.p.find(q=>q!==k),t=a?'+ '+(aNom(a)?prenoms(a).split(' ')[0]+' '+patro(a):nom(a)):'+ autre enfant';const y=Y1+BH+8+j*24;
+   h+=`<g data-f="${u.i}" class="plus"><rect x="${x-BW/2}" y="${y}" width="${BW}" height="20" rx="10"/><text x="${x}" y="${y+14}" font-size="${Math.min(10.5,(BW-8)/larg(t)).toFixed(1)}">${esc(t)}</text></g>`})});
+ const mil=Y1+BH/2;if(duo)trait(`M${px[0]+BW/2} ${mil}H${px[1]-BW/2}`);
+ if(f.m)h+=`<text x="0" y="${mil-7}" font-size="11" class="dt">${esc(f.m)}</text>`;
+ const n=f.k.length,kx=f.k.map((k,i)=>(i-(n-1)/2)*PAS),bus=Y2-20;
+ if(n){trait(`M0 ${duo?mil:Y1+BH}V${bus}`);
+  f.k.forEach((k,i)=>{const x=kx[i],u=unions(k).length;h+=boite(k,x,Y2,pers(k));trait(`M0 ${bus}H${x}V${Y2}`);
+   if(u)h+=`<g data-p="${k}" class="plus"><rect x="${x-34}" y="${Y2+BH+5}" width="68" height="20" rx="10"/><text x="${x}" y="${Y2+BH+19}" font-size="10.5">▼ famille</text></g>`})}
+ fg.innerHTML=`<g class="traits">${l}</g>`+h;
+ const coeur=duo?[-(2*BW+10),2*BW+10]:[-BW*1.6,BW*1.6],demi=Math.max(coeur[1],n?kx[n-1]+BW/2:0);
+ cadre={x0:-demi,x1:demi,y0:haut,y1:(n?Y2:Y1)+BH+28};fajuste();
+ const pos=ou(f),m=vfam.querySelector('#mini');
+ m.setAttribute('viewBox',[-rayonMax,-rayonMax,2*rayonMax,2*rayonMax].join(' '));m.innerHTML=pos?svgRoue(true,pos.i,pos.proche):svgRoue(true);
+ const bb=m.getBBox(),c=Math.max(bb.width,bb.height)*1.06;m.setAttribute('viewBox',[bb.x+bb.width/2-c/2,bb.y+bb.height/2-c/2,c,c].join(' '))}
+gestes(fsvg,(dx,dy)=>{fx+=dx;fy+=dy;fdraw()},fzoom,(px,py)=>{const r=fsvg.getBoundingClientRect(),t=document.elementFromPoint(px+r.left,py+r.top)?.closest('[data-f],[data-p],[data-fi]');
+ if(!t){hide();return}
+ if(t.dataset.fi)show(IK(t.dataset.fi));else if(t.dataset.f!==undefined)ouvrir(FAM[+t.dataset.f]);else ouvrirPers(t.dataset.p)});
 // liste par branches
 function branche(f){const t=esc(f.p.map(court).join(' et '))||'Famille';
  return `<details data-d="${f.i}"><summary>${t}</summary></details>`}
@@ -217,7 +252,7 @@ const sans=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 vliste.querySelector('input').addEventListener('input',e=>{const q=sans(e.target.value.trim());const res=vliste.querySelector('#res'),al=vliste.querySelector('#arbreL');
  al.hidden=q.length>1;res.innerHTML=q.length>1?D.keys.filter(k=>k!=='fratrie'&&sans(nom(k)).includes(q)).map(k=>`<div class="ligne" data-p="${k}"><span>${esc(nom(k))}</span><small>${dates(k)}</small></div>`).join('')||'<p>Aucun nom trouvé.</p>':''});
 vliste.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.children.length===1)d.insertAdjacentHTML('beforeend',contenu(FAM[+d.dataset.d]))},true);
-function clic(e){const t=e.target.closest('[data-ctr],[data-r],[data-f],[data-p]');if(!t)return;
+function clic(e){if(e.target.closest('#arbreF'))return;const t=e.target.closest('[data-ctr],[data-r],[data-f],[data-p]');if(!t)return;
  if(t.dataset.ctr){centre={p:courante.p};dessineRoue();voir('roue');ajuste()}
  else if(t.dataset.r){voir('roue')}
  else if(t.dataset.f!==undefined)ouvrir(FAM[+t.dataset.f])
@@ -230,16 +265,16 @@ const retour=add('button','moi2','Revenir à moi');retour.className='b';retour.s
 retour.onclick=()=>{centre={p:['ro']};dessineRoue();voir('roue');ajuste()};
 const voir0=voir;voir=v=>{voir0(v);retour.hidden=!(v==='roue'&&centre.p.join()!=='ro')};
 [...onglets.children].forEach((b,i)=>b.onclick=()=>voir(['roue','liste','arbre'][i]));
-bar.children[0].onclick=()=>{hide();vueActive==='roue'?ajuste():all()};
+bar.children[0].onclick=()=>{hide();vueActive==='roue'?ajuste():vueActive==='fam'?fajuste():all()};
 const b3o=bar.children[1],anc3=b3o.onclick;b3o.onclick=()=>{anc3();const o=main.classList.contains('open');onglets.hidden=o;
  if(o){roue.hidden=vfam.hidden=vliste.hidden=retour.hidden=true;bar.children[0].hidden=true}else voir(vueActive)};
-addEventListener('resize',()=>{if(vueActive==='roue')ajuste()});
+addEventListener('resize',()=>{if(vueActive==='roue')ajuste();if(vueActive==='fam')fajuste()});
 dessineRoue();voir('roue');ajuste();
 
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='10.35';let maj;
+const ICI='10.36';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
