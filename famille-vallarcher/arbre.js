@@ -22,7 +22,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.39</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.40</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -237,7 +237,7 @@ st2.textContent=`.p .res{display:none!important}
 #liste summary{padding:8px 0;font:600 14px system-ui}
 .ligne{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--edge);font:14px system-ui;cursor:pointer}.ligne small{color:var(--mut)}`;
 document.head.appendChild(st2);
-const onglets=add('div','onglets','<button>Roue</button><button>Liste</button><button>Arbre complet</button><button>Ma lignée</button><button id="moibtn" aria-label="Changer de personne" title="Changer de personne">👤</button>');
+const onglets=add('div','onglets','<button>Roue</button><button>Listes</button><button>Arbre complet</button><button>Ma lignée</button><button id="moibtn" aria-label="Changer de personne" title="Changer de personne">👤</button>');
 const cpt=add('div','cpt');cpt.hidden=true;
 const imp=add('button','imp','📄 PDF');imp.hidden=true;
 imp.onclick=()=>{const sv=vue.querySelector('svg'),tr=g.getAttribute('transform'),vb=sv.getAttribute('viewBox');
@@ -444,7 +444,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.39';let maj;
+const ICI='11.40';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
