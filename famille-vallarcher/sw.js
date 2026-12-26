@@ -1,4 +1,4 @@
-const C='vallarcher-26';
+const C='vallarcher-27';
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(n=>n.startsWith('vallarcher-')&&n!==C).map(n=>caches.delete(n))))));
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','arbre.js?v=11.10','manifest.json','icon.png','synthese.html']))));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
