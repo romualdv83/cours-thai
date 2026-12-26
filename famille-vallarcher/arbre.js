@@ -21,9 +21,9 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.30</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.31</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
-const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
+const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
 let s=1,x=0,y=0;
 const MIN=()=>Math.min(innerWidth/bw,innerHeight/bh)*.8,MAX=6;
@@ -101,7 +101,7 @@ gestes(vue,(dx,dy)=>{x+=dx;y+=dy;draw()},zoom,(px,py)=>{const i=hit(px,py);i<0?h
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(!main.classList.contains('open'))e.preventDefault()}));
 const [b1,b3,b4]=bar.children;b4.onclick=()=>location.href='synthese.html';
 b1.onclick=()=>{hide();all()};
-b3.onclick=()=>{hide();const o=main.classList.toggle('open');b1.hidden=b4.hidden=o;b3.textContent=o?'← Retour à l’arbre':'Les preuves'};
+b3.onclick=()=>{hide();const o=main.classList.toggle('open');b1.hidden=b4.hidden=o;b3.textContent=o?'← Retour à l’arbre':'Preuves'};
 addEventListener('resize',draw);
 me();
 // ---------- Roue des familles, vue famille et liste ----------
@@ -420,7 +420,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.30';let maj;
+const ICI='11.31';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
