@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Redessine l'arbre complet (D.svg, D.boxes, D.box) de arbre.js à partir des familles.
 À relancer après tout ajout de personne ou de lien : python3 outils/arbre_complet.py (graphviz requis). Il réordonne les fratries pour raccourcir au maximum les traits."""
-import json, re, subprocess, html, pathlib, sys
-LIGNEE = len(sys.argv) > 1 and sys.argv[1] == 'lignee'  # 2e passage : arbre de la seule lignée directe (D.svgL…)
+import json, re, subprocess, html, pathlib, sys, time, hashlib
+# sans argument : arbre complet (arbre.js), puis un arbre « lignée » par personne (lignee/<clé>.json) ;
+# « lignee <clé> » : seulement la lignée de cette personne (ses ancêtres, elle, ses descendants)
+LIGNEE = len(sys.argv) > 2 and sys.argv[1] == 'lignee'
+RACINE = sys.argv[2] if LIGNEE else 'ro'
+T0 = time.time()
 ICI = pathlib.Path(__file__).resolve().parent.parent
 a = (ICI/'arbre.js').read_text(encoding='utf-8'); i = a.index('const D=')+8
 D, end = json.JSONDecoder().raw_decode(a[i:]); code = a[i+end:]
@@ -40,7 +44,7 @@ def parts(k):
     return ' '.join(x for x in w if not maj(x)), ' '.join(x for x in w if maj(x)), ' ★' if '★' in nom(k) else ''
 
 # lignée directe
-direct, pile = set(), ['ro']
+direct, pile = set(), [RACINE]
 while pile:
     k = pile.pop()
     if k in direct: continue
@@ -49,20 +53,25 @@ while pile:
         if k in c: pile += p
 
 if LIGNEE:  # ancêtres directs + descendants de ro (avec l'autre parent de leurs enfants)
-    desc, pile = set(), ['ro']
+    desc, pile = set(), [RACINE]
     while pile:
         k = pile.pop()
         for p, c, _ in FAM:
             if k in p:
                 for x in c:
                     if x not in desc: desc.add(x); pile.append(x)
-    coparents = {q for p, c, _ in FAM if c and any(x in desc or x == 'ro' for x in p) for q in p}
+    coparents = {q for p, c, _ in FAM if c and any(x in desc or x == RACINE for x in p) for q in p}
     lign = direct | desc
     garde = lign | coparents
     FAM = [[[x for x in p if x in garde], [x for x in c if x in lign], m] for p, c, m in FAM]
     FAM = [f for f in FAM if f[1] and f[0]]
     keep = [n for n, k in enumerate(K) if k in garde]
     K, F = [K[n] for n in keep], [F[n] for n in keep]; IDX = {k: n for n, k in enumerate(K)}
+    SIG = hashlib.md5(json.dumps([K, F, FAM, sorted(lign), 4], ensure_ascii=False).encode()).hexdigest()[:12]
+    SORTIE = ICI/'lignee'/(RACINE+'.json')
+    try:
+        if json.loads(SORTIE.read_text(encoding='utf-8')).get('sig') == SIG: sys.exit(0)  # rien n'a changé pour cette lignée
+    except FileNotFoundError: pass
 # blocs : les époux côte à côte
 W, H, G, B = 176, 92, 92, {}
 couples = [(n, f) for n, f in enumerate(FAM) if len(f[0]) == 2]
@@ -147,6 +156,7 @@ amelio = True
 while amelio:
     amelio = False
     for n in ORDRE:
+        if LIGNEE and time.time()-T0 > 8: break
         for x in list(ORDRE[n]):
             for ii in range(len(ORDRE[n])):
                 essai = [y for y in ORDRE[n] if y != x]; essai.insert(ii, x)
@@ -255,17 +265,26 @@ for q, k in enumerate(K):
         t.append(txt(X, y+44, pre+et, fit(pre+et, 16), ' font-weight="700"'))
     t.append(txt(X, y+78, dates(k), 13.5, ' style="fill:var(--mut)"'))
     boites.append(''.join(t)); boxes.append([round(x, 1), y, W, H])
-SUF = 'L' if LIGNEE else ''
 if LIGNEE:  # cases alignées sur la liste complète des personnes ; les autres : hors cadre
     pl = {k: boxes[q] for q, k in enumerate(K)}
     boxes_f = [pl.get(k, [-99999, -99999, 0, 0]) for k in D['keys']]
 else: boxes_f = boxes
-D['svg'+SUF] = ''.join(fond+liens+boites); D['boxes'+SUF] = boxes_f
 x0 = min(b[0] for b in boxes)-60; y0 = min(b[1] for b in boxes)-60
-D['box'+SUF] = [x0, y0, max(b[0]+W for b in boxes)+60-x0, max(b[1]+H for b in boxes)+80-y0]
+boite = [x0, y0, max(b[0]+W for b in boxes)+60-x0, max(b[1]+H for b in boxes)+80-y0]
+if LIGNEE:
+    SORTIE.parent.mkdir(exist_ok=True)
+    SORTIE.write_text(json.dumps({'sig': SIG, 'anc': len(direct)-1, 'desc': len(desc), 'svg': ''.join(fond+liens+boites), 'boxes': boxes_f, 'box': boite}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(RACINE, len(boxes), 'cases'); sys.exit(0)
+D['svg'] = ''.join(fond+liens+boites); D['boxes'] = boxes_f; D['box'] = boite
+for k in ('svgL', 'boxesL', 'boxL'): D.pop(k, None)
 (ICI/'arbre.js').write_text(a[:i]+json.dumps(D, ensure_ascii=False)+code, encoding='utf-8')
-print(len(boxes), 'cases', D['box'+SUF], 'blocs', len(blocs), 'lignée', len(direct))
+print(len(boxes), 'cases', D['box'], 'blocs', len(blocs))
 ov = [(K[m], K[n]) for m, p in enumerate(boxes) for n, q in enumerate(boxes) if m < n and abs(p[0]-q[0]) < W and abs(p[1]-q[1]) < H]
 print('chevauchements', ov)
-
-if not LIGNEE: subprocess.run([sys.executable, __file__, 'lignee'], check=True)
+# une lignée par personne (2 processus en parallèle ; seules celles qui ont changé sont redessinées)
+from concurrent.futures import ThreadPoolExecutor
+def une(k): return subprocess.run([sys.executable, __file__, 'lignee', k], capture_output=True, text=True)
+with ThreadPoolExecutor(2) as ex:
+    res = list(ex.map(une, D['keys']))
+bad = [(k, r.stderr[-300:]) for k, r in zip(D['keys'], res) if r.returncode]
+print('lignées :', len(D['keys'])-len(bad), 'ok', 'erreurs', bad[:3])
