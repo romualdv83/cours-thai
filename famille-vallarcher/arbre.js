@@ -21,7 +21,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.28</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.29</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -63,9 +63,12 @@ function lien(k){const moi=MOI;let r=sang(k,moi);if(r)return r;
  for(const c of conj(moi)){const q=sang(k,c);if(q)return q+' de '+nom(c)+', conjoint(e)'}
  return 'aucun lien trouvé dans l’arbre'}
 function notes(){const o={};try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('vall.note.')&&localStorage.getItem(n))o[n.slice(10)]=localStorage.getItem(n)}}catch(e){}Object.keys(MEM).forEach(n=>{if(n.startsWith('vall.note.')&&MEM[n])o[n.slice(10)]=MEM[n]});return o}
+const MAIL='romuald@vallarcher.net';
 function envoyer(txt,m){const t='Correction — arbre Vallarcher '+ICI+'\n\n'+txt;
- const cp=()=>{try{navigator.clipboard.writeText(t).then(()=>m('Copié : colle-le dans la conversation avec Claude.'),()=>m(t))}catch(e){m(t)}};
- if(navigator.share)navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
+ const cp=()=>{try{navigator.clipboard.writeText(t).then(()=>m('Copié : colle-le dans un e-mail à '+MAIL),()=>m(t))}catch(e){m(t)}};
+ const u='mailto:'+MAIL+'?subject='+encodeURIComponent('Correction arbre Vallarcher')+'&body='+encodeURIComponent(t);
+ if(u.length>1800){cp();return}
+ location.href=u}
 function noteUI(k,box){const cle='vall.note.'+k;
  const v=()=>sto.g(cle)||'';
  const rendu=()=>{const t=v();box.innerHTML=t?'<div class="nt">'+esc(t).replace(/\n/g,'<br>')+'</div><button data-a="e">✏️ Modifier</button><button data-a="s">📤 Envoyer</button>':'<button data-a="e">📝 Ajouter une note ou une correction</button>';
@@ -417,7 +420,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.28';let maj;
+const ICI='11.29';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
