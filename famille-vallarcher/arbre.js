@@ -22,7 +22,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.42</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.43</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -196,8 +196,9 @@ function ou(f){
 
 const st2=document.createElement('style');
 st2.textContent=`.p .res{display:none!important}
-#onglets{position:fixed;left:0;right:0;top:calc(46px + env(safe-area-inset-top));display:flex;justify-content:center;gap:6px;z-index:4;padding:4px 4px 8px;background:var(--bg)}
-#onglets button{font:600 13px system-ui;padding:6px 10px;border-radius:16px;border:1px solid var(--edge);background:var(--card);color:var(--ink)}
+#onglets{position:fixed;left:0;right:0;top:calc(46px + env(safe-area-inset-top));display:flex;justify-content:center;gap:5px;z-index:4;padding:4px 4px 8px;background:var(--bg)}
+#onglets button{font:600 12.5px system-ui;padding:6px 10px;border-radius:16px;border:1px solid var(--edge);background:var(--card);color:var(--ink);box-shadow:0 1px 6px #0003}
+#moibtn{position:absolute;right:8px;top:calc(5px + env(safe-area-inset-top));pointer-events:auto;font:600 12.5px system-ui;padding:6px 10px;border-radius:16px;border:1px solid var(--edge);background:var(--card);color:var(--ink);box-shadow:0 1px 6px #0003}
 #onglets button.on{background:var(--ink);color:var(--bg)}
 .ecran{position:fixed;left:0;right:0;top:calc(86px + env(safe-area-inset-top));bottom:0;background:var(--bg);z-index:3}
 #roue{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -237,7 +238,8 @@ st2.textContent=`.p .res{display:none!important}
 #liste summary{padding:8px 0;font:600 14px system-ui}
 .ligne{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--edge);font:14px system-ui;cursor:pointer}.ligne small{color:var(--mut)}`;
 document.head.appendChild(st2);
-const onglets=add('div','onglets','<button>Roue</button><button>Listes</button><button>Arbre complet</button><button>Ma lignée</button><button id="moibtn" aria-label="Changer de personne" title="Changer de personne">👤</button>');
+const onglets=add('div','onglets','<button>Roue</button><button>Listes</button><button>Arbre complet</button><button>Ma lignée</button>');
+{const mb=document.createElement('button');mb.id='moibtn';mb.textContent='👤';mb.setAttribute('aria-label','Changer de personne');mb.title='Changer de personne';document.getElementById('titre').appendChild(mb)}
 const cpt=add('div','cpt');cpt.hidden=true;
 const imp=add('button','imp','📄 PDF');imp.hidden=true;
 imp.onclick=()=>{const sv=vue.querySelector('svg'),tr=g.getAttribute('transform'),vb=sv.getAttribute('viewBox');
@@ -404,7 +406,7 @@ gestes(roue,(dx,dy)=>{rx+=dx;ry+=dy;rdraw()},rzoom,(px,py)=>{const r=roue.getBou
 const CACHEL={};
 function lignee(){const k=MOI;g.innerHTML='';cpt.textContent='Chargement de la lignée…';
  const ok=d=>{if(vueActive!=='lignee'||k!==MOI)return;g.innerHTML=d.svg;BX=d.boxes;[bx,by,bw,bh]=d.box;
-  cpt.textContent='Ligne directe de '+(k==='ro'?'Romuald':prenom(k))+' : '+(d.anc+1+d.desc)+' membres ('+d.anc+' ancêtre'+(d.anc>1?'s':'')+(d.desc?', '+d.desc+' descendant'+(d.desc>1?'s':''):', aucun descendant connu')+')';all()};
+  cpt.innerHTML='Ligne directe de '+(k==='ro'?'Romuald':prenom(k))+' :<br>'+(d.anc+1+d.desc)+' membres ('+d.anc+' ancêtre'+(d.anc>1?'s':'')+(d.desc?', '+d.desc+' descendant'+(d.desc>1?'s':''):', aucun descendant connu')+')';all()};
  CACHEL[k]?ok(CACHEL[k]):fetch('lignee/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CACHEL[k]=d;ok(d)}).catch(()=>{if(vueActive==='lignee'&&k===MOI)cpt.textContent='Lignée indisponible hors connexion : ouvre-la une fois avec du réseau.'})}
 const choix=add('div','choix');choix.hidden=true;
 choix.innerHTML='<div class="ch-h"><span>Choisir la personne</span><button id="ch-nt" class="ch-s" style="font-size:14px;color:var(--ink)"></button></div><input type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom"><div class="ch-l"></div><div class="ch-f"><button id="ch-no">Annuler</button><button id="ch-ok">Valider</button></div>';
@@ -445,7 +447,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.42';let maj;
+const ICI='11.43';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
