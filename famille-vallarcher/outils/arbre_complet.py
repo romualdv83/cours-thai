@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Redessine l'arbre complet (D.svg, D.boxes, D.box) de arbre.js à partir des familles.
-À relancer après tout ajout de personne ou de lien : python3 outils/arbre_complet.py (graphviz requis)."""
+À relancer après tout ajout de personne ou de lien : python3 outils/arbre_complet.py (graphviz requis). Il réordonne les fratries pour raccourcir au maximum les traits."""
 import json, re, subprocess, html, pathlib
 ICI = pathlib.Path(__file__).resolve().parent.parent
 a = (ICI/'arbre.js').read_text(encoding='utf-8'); i = a.index('const D=')+8
@@ -97,21 +97,48 @@ def tport(p):
     return f'b{b}:m{j}:s'
 def anee(k):
     x = an(span(k, 'Naissance')); return int(x[-4:]) if x else 9999
-for p, c, m in sorted(FAM, key=lambda f: min([anee(x) for x in f[1]] or [9999])):
-    if not p: continue
-    for x in sorted(c, key=anee):
-        b, j = bloc[x]; dot.append(f'{tport(p)} -> b{b}:m{j}:n;')
-dot.append('}')
-out = subprocess.run(['dot', '-Tplain'], input='\n'.join(dot), capture_output=True, text=True, check=True).stdout
-pos = {}
-for line in out.splitlines():
-    t = line.split()
-    if t[0] == 'graph': HT = float(t[3])*72
-    if t[0] == 'node':
-        b = int(t[1][1:]); cx, cy = float(t[2])*72, float(t[3])*72
-        n = len(blocs[b]); larg = n*W+(n-1)*G
-        pos[b] = (round(cx-larg/2, 1), round(HT-cy-H/2, 1), larg)
-XY = {k: (pos[b][0]+j*(W+G), pos[b][1]) for k, (b, j) in bloc.items()}
+base_dot = list(dot)
+def mise_en_page(ordre):
+    """ordre : {numéro de famille: enfants dans l'ordre gauche→droite}. Renvoie positions et longueur totale des traits."""
+    global HT
+    d = list(base_dot)
+    for n in sorted(range(len(FAM)), key=lambda n: min([anee(x) for x in FAM[n][1]] or [9999])):
+        p, c, m = FAM[n]
+        if not p: continue
+        for x in ordre.get(n, sorted(c, key=anee)):
+            b, j = bloc[x]; d.append(f'{tport(p)} -> b{b}:m{j}:n;')
+    d.append('}')
+    out = subprocess.run(['dot', '-Tplain'], input='\n'.join(d), capture_output=True, text=True, check=True).stdout
+    pos = {}
+    for line in out.splitlines():
+        t = line.split()
+        if t[0] == 'graph': HT = float(t[3])*72
+        if t[0] == 'node':
+            b = int(t[1][1:]); cx, cy = float(t[2])*72, float(t[3])*72
+            n = len(blocs[b]); larg = n*W+(n-1)*G
+            pos[b] = (round(cx-larg/2, 1), round(HT-cy-H/2, 1), larg)
+    xy = {k: (pos[b][0]+j*(W+G), pos[b][1]) for k, (b, j) in bloc.items()}
+    cout = 0
+    for p, c, m in FAM:
+        if p and c:
+            ax = sum(xy[q][0]+W/2 for q in p)/len(p)
+            cout += sum(abs(ax-(xy[x][0]+W/2)) for x in c)
+    return pos, xy, cout
+# optimisation : on déplace chaque enfant dans sa fratrie tant que la longueur totale des traits diminue
+ORDRE = {n: sorted(f[1], key=anee) for n, f in enumerate(FAM) if f[0] and len(f[1]) > 1}
+pos, XY, meilleur = mise_en_page(ORDRE)
+amelio = True
+while amelio:
+    amelio = False
+    for n in ORDRE:
+        for x in list(ORDRE[n]):
+            for ii in range(len(ORDRE[n])):
+                essai = [y for y in ORDRE[n] if y != x]; essai.insert(ii, x)
+                if essai == ORDRE[n]: continue
+                r = mise_en_page({**ORDRE, n: essai})
+                if r[2] < meilleur-1:
+                    ORDRE[n], (pos, XY, meilleur), amelio = essai, r, True
+print('longueur des traits', round(meilleur), '; fratrie ja×ml :', [K[0] and x for x in ORDRE[next(n for n,f in enumerate(FAM) if f[0]==['ja','ml'])]])
 
 COUL = ['#7a4fb0', '#23805a', '#1f6fb2', '#c8621b', '#0f8f9c', '#b0396b', '#6b7a1f', '#9a5b2a']
 fams = sorted([n for n, f in enumerate(FAM) if f[1] and f[0]], key=lambda n: (XY[FAM[n][1][0]][1], XY[FAM[n][1][0]][0]))
