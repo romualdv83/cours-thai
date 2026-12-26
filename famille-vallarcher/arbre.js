@@ -9,11 +9,12 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 #vue{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 #vue svg{width:100%;height:100%;display:block;text-anchor:middle;fill:var(--ink);font-family:system-ui,sans-serif}
 #vue .bx{fill:var(--card);stroke:var(--edge)}#vue .ln{fill:none;stroke:var(--mut);stroke-width:2.6}#vue .mar{fill:none;stroke:var(--ink);stroke-width:8}#vue .lib{stroke-width:4;stroke-dasharray:10 6}
-.barre{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:6}
+.barre{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:5px;z-index:6}
 .barre button,#fiche button{font:600 14px system-ui;padding:11px 14px;border-radius:22px;border:1px solid var(--edge);background:var(--card);color:var(--ink);box-shadow:0 1px 6px #0003}
+.barre button{font-size:12.5px;padding:6px 10px;border-radius:16px}
 #titre{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;text-align:center;font:600 14px system-ui;background:var(--bg);z-index:4;pointer-events:none}
 #titre small{display:block;font-weight:400;color:var(--mut)}#titre i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 8px}
-#fiche{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:420px;margin:auto;z-index:6;display:none}
+#fiche{position:fixed;left:8px;right:8px;bottom:calc(44px + env(safe-area-inset-bottom));max-width:420px;margin:auto;z-index:6;display:none}
 #fiche .p{width:auto;border-top:5px solid var(--C);max-height:45vh;overflow:auto}#fiche>button{position:absolute;right:6px;top:10px;padding:5px 11px}
 #fiche .lien{margin:8px 0 2px;font:14px system-ui}#fiche .note{margin-top:6px}#fiche .note button{position:static;margin:4px 6px 0 0;padding:6px 12px;font:600 13px system-ui}
 #fiche .nt{background:var(--bg);border-radius:8px;padding:6px 8px;margin:4px 0;font:13.5px system-ui}#fiche textarea{width:100%;box-sizing:border-box;font:16px system-ui;border-radius:8px;border:1px solid var(--edge);padding:6px;background:var(--card);color:var(--ink)}
@@ -21,7 +22,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.31</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.32</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -420,7 +421,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.31';let maj;
+const ICI='11.32';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
