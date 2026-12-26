@@ -22,7 +22,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.38</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.39</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -231,7 +231,7 @@ st2.textContent=`.p .res{display:none!important}
 #liste details{margin-left:12px;border-left:2px solid var(--edge);padding-left:8px}#arbreL>details{margin-left:0}
 #liste h3{font:700 15px system-ui;margin:12px 0 6px}#liste summary small{display:block;font-weight:400;color:var(--mut);margin-left:16px}
 #liste details.gr{margin:0 0 8px;padding:0 10px 4px;border:1px solid var(--edge);border-radius:14px;background:var(--card)}
-#liste .rch summary{list-style:none}#liste .rch summary::-webkit-details-marker{display:none}#liste .rch summary::before{content:'▶';font-size:15px;margin-right:8px;display:inline-block;transition:transform .15s}#liste .rch[open] summary::before{transform:rotate(90deg)}#liste .c1 summary::before{color:#d9480f}#liste .c2 summary::before{color:#7048e8}#liste .c3 summary::before{color:#0b7285}#liste .c1{border-left:5px solid #d9480f}#liste .c2{border-left:5px solid #7048e8}#liste .c3{border-left:5px solid #0b7285}#liste h4{font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 0}
+#liste .rch summary{list-style:none}#liste .rch summary::-webkit-details-marker{display:none}#liste .rch summary::before{content:'▶';font-size:15px;margin-right:8px;display:inline-block;transition:transform .15s}#liste .rch[open] summary::before{transform:rotate(90deg)}#liste .c1 summary::before{color:#d9480f}#liste .c2 summary::before{color:#7048e8}#liste .c3 summary::before{color:#0b7285}#liste .c4 summary::before{color:#c2255c}#liste .c4{border-left:5px solid #c2255c}#liste .c1{border-left:5px solid #d9480f}#liste .c2{border-left:5px solid #7048e8}#liste .c3{border-left:5px solid #0b7285}#liste h4{font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 0}
 .ligne em{display:block;font-style:normal;font-size:11px;color:var(--mut)}.ligne small{white-space:nowrap;text-align:right}
 .sous{margin-left:10px;border-left:3px solid var(--F);padding-left:10px}
 #liste summary{padding:8px 0;font:600 14px system-ui}
@@ -370,9 +370,21 @@ function manque(){const L={par:[],dec:[],ver:[]},vu=document.createElement('div'
   if(/Décès : date non trouvée/.test(t)&&an&&an<1925)L.dec.push(k);
   if(F[0]!=='V')L.ver.push(k);});
  return L}
+// pistes non rattachées ou lectures à confirmer (clé de fiche, ou null si la personne n'est pas dans l'arbre)
+const PISTES=[
+ ['cp','Claude VALARCHER × Louise LABOURÈS (1711, Méallet)','Piste non prouvée : rattachement à la lignée à confirmer'],
+ ['jv','Jean VALARCHER','Peut-être le Jean marié en 1735 : non prouvé'],
+ ['mpe','Marguerite PETIT († 1702)','Piste : décès « 60 ans », identité à confirmer'],
+ ['pba','Pierre BARRIER × Marie DALBUT','Parents probables, non prouvés'],
+ ['to','Toinette VALLARCHER (mariage de 1819)','Nom de la mère : lecture à confirmer (Charton ?)'],
+ ['mdan','Marguerite DANIEL','Noms des parents : lecture à confirmer'],
+ ['gn','Ginette FROIDEFOND','Dates d’après le fichier INSEE : identité à confirmer'],
+ ['hgb','Mariage en marge (Troyes, 1937)','Nom du conjoint, Olivier Paul VAUBOURG : lecture à confirmer'],
+ [null,'François VALLARCHER « second du nom », 28 ans (témoin en 1819)','Homonyme, non rattaché : lien avec l’époux à prouver']];
 function aRechercher(){const L=manque();const ligne=k=>`<div class="ligne" data-p="${k}"><span>${esc(nom(k))}</span><small>${dates(k)}</small></div>`;
+ const pis=PISTES.filter(p=>!p[0]||ex(p[0])).map(p=>p[0]?`<div class="ligne" data-p="${p[0]}"><span>${esc(p[1])}<em>${esc(p[2])}</em></span><small>›</small></div>`:`<div class="ligne"><span>${esc(p[1])}<em>${esc(p[2])}</em></span></div>`);
  const g=(t,a,h,c)=>a.length?`<details class="gr rch ${c}"><summary>${t} (${a.length})<small>${h}</small></summary>${a.map(ligne).join('')}</details>`:'';
- return `<h3>À rechercher</h3>`+g('Parents non trouvés',L.par,'Personnes nées avant 1950 dont les parents ne sont pas encore dans l’arbre','c1')+g('Décès non trouvé',L.dec,'Nés avant 1925, date de décès encore inconnue','c2')+g('Pas encore vérifiés sur un acte',L.ver,'Connus par la famille ou d’après un arbre en ligne','c3')}
+ return `<h3>À rechercher</h3>`+g('Parents non trouvés',L.par,'Personnes nées avant 1950 dont les parents ne sont pas encore dans l’arbre','c1')+g('Décès non trouvé',L.dec,'Nés avant 1925, date de décès encore inconnue','c2')+g('Pas encore vérifiés sur un acte',L.ver,'Connus par la famille ou d’après un arbre en ligne','c3')+(pis.length?`<details class="gr rch c4"><summary>Pistes à confirmer (${pis.length})<small>Personnes ou liens pas encore rattachés, ou lectures incertaines</small></summary>${pis.join('')}</details>`:'')}
 vliste.innerHTML=`<input type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom"><div id="res"></div><div id="arbreL">${aRechercher()}<h3 id="hproche"></h3><div id="proche"></div><h3>Toutes les branches</h3>${racines.map(branche).join('')}</div>`;
 const majProche=()=>{vliste.querySelector('#proche').innerHTML=proches();vliste.querySelector('#hproche').textContent=MOI==='ro'?'Ma famille proche ★':'Famille proche de '+prenom(MOI)+' ★'};majProche();
 const sans=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -432,7 +444,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.38';let maj;
+const ICI='11.39';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
