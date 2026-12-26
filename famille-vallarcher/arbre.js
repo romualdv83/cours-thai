@@ -21,7 +21,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.27</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.28</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -311,8 +311,10 @@ gestes(fsvg,(dx,dy)=>{fx+=dx;fy+=dy;fdraw()},fzoom,(px,py)=>{const r=fsvg.getBou
  if(!t){hide();return}
  if(t.dataset.fi)show(IK(t.dataset.fi));else if(t.dataset.f!==undefined)ouvrir(FAM[+t.dataset.f]);else ouvrirPers(t.dataset.p)});
 // liste par branches
+function membres(f,S=new Set(),d=0){if(d>14)return S;f.p.forEach(k=>S.add(k));f.k.forEach(k=>{S.add(k);unions(k).forEach(g=>g!==f&&membres(g,S,d+1))});return S}
 function branche(f){const t=esc(f.p.map(court).join(' et '))||'Famille';
- const d=[f.m.match(/\d{4}$/)?.[0],f.k.length+' enfant'+(f.k.length>1?'s':'')].filter(Boolean).join(' · ');
+ const M=[...membres(f)],nv=M.filter(k=>D.fiches[IK(k)][0]!=='V').length;
+ const d=[f.m.match(/\d{4}$/)?.[0],f.k.length+' enfant'+(f.k.length>1?'s':''),M.length+' membres'+(nv?' dont '+nv+' à vérifier':' tous vérifiés')].filter(Boolean).join(' · ');
  return `<details data-d="${f.i}"><summary>${t}<small>${d}</small></summary></details>`}
 function contenu(f){return `<div class="ligne" data-f="${f.i}"><span>Ouvrir cette famille</span><small>›</small></div>`+f.k.map(k=>{const u=unions(k).filter(h=>h.k.length);return u.length?u.map(branche).join(''):`<div class="ligne" data-p="${k}"><span>${esc(nom(k))}</span><small>${dates(k)}</small></div>`}).join('')}
 const taille=(f,d)=>d>14?0:f.k.length+f.k.flatMap(unions).reduce((s,g)=>s+taille(g,d+1),0);
@@ -415,7 +417,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.27';let maj;
+const ICI='11.28';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
