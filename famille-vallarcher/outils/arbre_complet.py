@@ -197,13 +197,15 @@ for y, l in bus.items():
         liens.append(f'<path class="ln" style="stroke:{coul[n]}" d="M{px:.1f} {py:.1f}V{yb:.1f}M{g1:.1f} {yb:.1f}H{d1:.1f}'+''.join(f'M{v:.1f} {yb:.1f}V{y}' for v in xs)+'"/>')
         liens.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" style="fill:{coul[n]}"/>')
 # cases
-ST = {'V': 'var(--V)', 'F': 'var(--F)', 'P': '#c2410c'}
+ST = {'V': 'var(--V)', 'P': '#c2410c'}
+def rond(s):  # plein = vérifié, vide = connu par la famille
+    return f'r="5.5" style="fill:{ST[s]}"' if s in ST else 'r="4.5" style="fill:var(--card);stroke:var(--V);stroke-width:2.2"'
 boxes = []
 for q, k in enumerate(K):
     x, y = XY[k]; pre, pat, et = parts(k); c = coul[de[k]] if k in de else '#8a857b'
     bord = 'stroke:#d4a106;stroke-width:5' if k in direct else f'stroke:{c};stroke-width:2'
     t = [f'<rect class="bx" data-b="{q}" x="{x:.1f}" y="{y:.1f}" width="{W}" height="{H}" rx="10" style="{bord}"/>',
-         f'<circle cx="{x+W-12:.1f}" cy="{y+12:.1f}" r="4.5" style="fill:{ST.get(F[q][0], ST["F"])}"/>']
+         f'<circle cx="{x+W-12:.1f}" cy="{y+12:.1f}" {rond(F[q][0])}/>']
     def fit(s, base): return min(base, round((W-18)/(max(len(s), 1)*.6), 1))
     X = x+W/2
     if pat:
