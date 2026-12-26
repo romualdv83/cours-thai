@@ -22,7 +22,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.40</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.41</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -380,6 +380,7 @@ const PISTES=[
  ['mdan','Marguerite DANIEL','Noms des parents : lecture à confirmer'],
  ['gn','Ginette FROIDEFOND','Dates d’après le fichier INSEE : identité à confirmer'],
  ['hgb','Mariage en marge (Troyes, 1937)','Nom du conjoint, Olivier Paul VAUBOURG : lecture à confirmer'],
+ [null,'Irma (ou Irène) Céline HAILLOT, née le 29/05/1911 à Piney','Acte n° 14 de la table décennale 1903-1912 ; parents non lus, lien avec la famille à prouver'],
  [null,'François VALLARCHER « second du nom », 28 ans (témoin en 1819)','Homonyme, non rattaché : lien avec l’époux à prouver']];
 function aRechercher(){const L=manque();const ligne=k=>`<div class="ligne" data-p="${k}"><span>${esc(nom(k))}</span><small>${dates(k)}</small></div>`;
  const pis=PISTES.filter(p=>!p[0]||ex(p[0])).map(p=>p[0]?`<div class="ligne" data-p="${p[0]}"><span>${esc(p[1])}<em>${esc(p[2])}</em></span><small>›</small></div>`:`<div class="ligne"><span>${esc(p[1])}<em>${esc(p[2])}</em></span></div>`);
@@ -444,7 +445,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.40';let maj;
+const ICI='11.41';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
