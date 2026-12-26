@@ -22,7 +22,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.35</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.36</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -373,7 +373,7 @@ function manque(){const L={par:[],dec:[],ver:[]},vu=document.createElement('div'
 function aRechercher(){const L=manque();const ligne=k=>`<div class="ligne" data-p="${k}"><span>${esc(nom(k))}</span><small>${dates(k)}</small></div>`;
  const g=(t,a,h)=>a.length?`<details class="gr"><summary>${t} (${a.length})<small>${h}</small></summary>${a.map(ligne).join('')}</details>`:'';
  return `<h3>À rechercher</h3>`+g('Parents non trouvés',L.par,'Personnes nées avant 1950 dont les parents ne sont pas encore dans l’arbre')+g('Décès non trouvé',L.dec,'Nés avant 1925, date de décès encore inconnue')+g('Pas encore vérifiés sur un acte',L.ver,'Connus par la famille ou d’après un arbre en ligne')}
-vliste.innerHTML=`<input type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom"><div id="res"></div><div id="arbreL"><h3 id="hproche"></h3><div id="proche"></div>${aRechercher()}<h3>Toutes les branches</h3>${racines.map(branche).join('')}</div>`;
+vliste.innerHTML=`<input type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom"><div id="res"></div><div id="arbreL">${aRechercher()}<h3 id="hproche"></h3><div id="proche"></div><h3>Toutes les branches</h3>${racines.map(branche).join('')}</div>`;
 const majProche=()=>{vliste.querySelector('#proche').innerHTML=proches();vliste.querySelector('#hproche').textContent=MOI==='ro'?'Ma famille proche ★':'Famille proche de '+prenom(MOI)+' ★'};majProche();
 const sans=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 vliste.querySelector('input').addEventListener('input',e=>{const q=sans(e.target.value.trim());const res=vliste.querySelector('#res'),al=vliste.querySelector('#arbreL');
@@ -432,7 +432,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.35';let maj;
+const ICI='11.36';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
