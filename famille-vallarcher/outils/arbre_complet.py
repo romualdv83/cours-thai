@@ -142,10 +142,7 @@ for n in fams:
         for r in runs:
             if not r: continue
             x1, x2 = XY[r[0]][0]-18, XY[r[-1]][0]+W+18
-            lab = 'Enfants de '+' × '.join(f'{parts(q)[0].split(" ")[0]} {parts(q)[1]}'.strip() for q in p)
             fond.append(f'<rect x="{x1:.1f}" y="{y-20:.1f}" width="{x2-x1:.1f}" height="{H+(72 if any(q in r for q in SOUS) else 54)}" rx="18" style="fill:{coul[n]};opacity:.11"/>')
-            fs = min(14, round((x2-x1-20)/(len(lab)*.58), 1))
-            if fs >= 9: fond.append(txt((x1+x2)/2, y+H+(46 if any(q in r for q in SOUS) else 24), lab, fs, f' font-weight="700" style="fill:{coul[n]}"'))
 # mariages
 ancre = {}
 nb = {k: len(adj[k]) for k in K}
