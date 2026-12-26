@@ -153,7 +153,7 @@ rang_m = {}
 for k in K:
     for j, (_, o, n) in enumerate(sorted(adj[k])): rang_m[(k, n)] = j+1
 # parents dont le mariage n'est pas connu : trait en pointillés, sans date
-LIBRES = [{'ro', 'emm'}, {'gi', 'cmar'}, {'gi', 'an'}, {'ga', 'lr'}]
+LIBRES = [{'ro', 'emm'}, {'gi', 'cmar'}, {'ga', 'lr'}]
 dessous = {}
 for n, (p, c, m) in enumerate(FAM):
     if len(p) == 1:
