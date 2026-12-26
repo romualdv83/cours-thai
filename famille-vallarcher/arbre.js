@@ -17,7 +17,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · 162 membres<small><b>version 11.10</b><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille<i style="background:#d4a106"></i>ma lignée</small>`);
+add('div','titre',`Famille VALLARCHER · 162 membres<small><b>version 11.11</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille<i style="background:#d4a106"></i>ma lignée</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
 const g=vue.querySelector('g'),[bx,by,bw,bh]=D.box;
@@ -201,7 +201,7 @@ function ajuste(){const W=roue.clientWidth,H=roue.clientHeight-70,haut=Math.max(
  const rr=Math.min(rayonMax,R0+4*RA);rs=Math.min((W-8)/(2*rr),H/(Math.min(haut,rr)+Math.min(bas,rr)));rx=W/2;ry=18+H/2+(Math.min(haut,rr)-Math.min(bas,rr))*rs/2;rdraw()}
 function rzoom(k,cx,cy){const n=Math.min(10,Math.max(.25,rs*k));rx=cx-(cx-rx)*n/rs;ry=cy-(cy-ry)*n/rs;rs=n;rdraw()}
 function dessineRoue(){construire(centre);rg.innerHTML=svgRoue(false)}
-function voir(v){vueActive=v;hide();vue.style.visibility=v==='arbre'?'':'hidden';roue.hidden=v!=='roue';vfam.hidden=v!=='fam';vliste.hidden=v!=='liste';
+function voir(v){vueActive=v;hide();document.getElementById('leg').hidden=v!=='arbre';vue.style.visibility=v==='arbre'?'':'hidden';roue.hidden=v!=='roue';vfam.hidden=v!=='fam';vliste.hidden=v!=='liste';
  [...onglets.children].forEach((b,i)=>b.classList.toggle('on',i===['roue','liste','arbre'].indexOf(v)));
  bar.children[0].hidden=v==='liste';bar.children[0].textContent=v==='arbre'?'Tout voir':'Recadrer';
  if(v==='arbre')all()}
@@ -317,14 +317,14 @@ const voir0=voir;voir=v=>{voir0(v);retour.hidden=!(v==='roue'&&centre.p.join()!=
 [...onglets.children].forEach((b,i)=>b.onclick=()=>voir(['roue','liste','arbre'][i]));
 bar.children[0].onclick=()=>{hide();vueActive==='roue'?ajuste():vueActive==='fam'?fajuste():all()};
 const b3o=bar.children[1],anc3=b3o.onclick;b3o.onclick=()=>{anc3();const o=main.classList.contains('open');onglets.hidden=o;
- if(o){roue.hidden=vfam.hidden=vliste.hidden=retour.hidden=true;bar.children[0].hidden=true}else voir(vueActive)};
+ if(o){document.getElementById('leg').hidden=true;roue.hidden=vfam.hidden=vliste.hidden=retour.hidden=true;bar.children[0].hidden=true}else voir(vueActive)};
 addEventListener('resize',()=>{if(vueActive==='roue')ajuste();if(vueActive==='fam')fajuste()});
 dessineRoue();voir('roue');ajuste();
 
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.10';let maj;
+const ICI='11.11';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
