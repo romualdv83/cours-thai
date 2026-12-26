@@ -14,11 +14,14 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 #titre{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;text-align:center;font:600 14px system-ui;background:var(--bg);z-index:4;pointer-events:none}
 #titre small{display:block;font-weight:400;color:var(--mut)}#titre i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 8px}
 #fiche{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:420px;margin:auto;z-index:6;display:none}
-#fiche .p{width:auto;border-top:5px solid var(--C);max-height:45vh;overflow:auto}#fiche button{position:absolute;right:6px;top:10px;padding:5px 11px}`;
+#fiche .p{width:auto;border-top:5px solid var(--C);max-height:45vh;overflow:auto}#fiche>button{position:absolute;right:6px;top:10px;padding:5px 11px}
+#fiche .lien{margin:8px 0 2px;font:14px system-ui}#fiche .note{margin-top:6px}#fiche .note button{position:static;margin:4px 6px 0 0;padding:6px 12px;font:600 13px system-ui}
+#fiche .nt{background:var(--bg);border-radius:8px;padding:6px 8px;margin:4px 0;font:13.5px system-ui}#fiche textarea{width:100%;box-sizing:border-box;font:16px system-ui;border-radius:8px;border:1px solid var(--edge);padding:6px;background:var(--card);color:var(--ink)}
+#imp{position:fixed;right:8px;top:calc(120px + env(safe-area-inset-top));z-index:5;font:600 13px system-ui;padding:7px 12px;border-radius:18px;border:1px solid var(--edge);background:var(--card);color:var(--ink);box-shadow:0 1px 6px #0003}`;
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.26</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.27</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Les preuves</button><button>Métiers · Lieux</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -33,11 +36,45 @@ function me(){const b=BX[D.keys.indexOf(MOI)];s=1.7;x=innerWidth/2-(b[0]+b[2]/2)
 function show(i){const [s,h]=D.fiches[i];fiche.innerHTML=`<div class="p">${h}</div><button aria-label="Fermer">✕</button>`;
  fiche.firstChild.style.borderTopColor=s==='V'?'var(--V)':s==='P'?'#c2410c':'var(--F)';fiche.style.display='block';fiche.lastChild.onclick=hide
  const r=D.refs[i];if(r.length){const a=document.createElement('a');a.href='#';a.className='pv';a.textContent='📄 Voir '+(r.length>1?'les '+r.length+' preuves':'la preuve');
-  a.onclick=e=>{e.preventDefault();preuves(r)};fiche.firstChild.appendChild(a)}}
+  a.onclick=e=>{e.preventDefault();preuves(r)};fiche.firstChild.appendChild(a)}
+ const k=D.keys[i],p=fiche.firstChild,L=document.createElement('p');L.className='lien';L.innerHTML='<b>Lien :</b> '+esc(lien(k));p.appendChild(L);
+ const nb=document.createElement('div');nb.className='note';p.appendChild(nb);noteUI(k,nb)}
 function preuves(r){hide();if(!main.classList.contains('open'))bar.children[1].click();
  main.querySelectorAll('li').forEach(l=>l.classList.toggle('ici',r.includes(+l.id.slice(1))));
  main.querySelector('#p'+Math.min(...r)).scrollIntoView({block:'center'})}
 const hide=()=>fiche.style.display='none';
+const ascL=d=>d===1?'parent':d===2?'grand-parent':d===3?'arrière-grand-parent':d===4?'trisaïeul ou trisaïeule':'ancêtre direct ('+d+' générations au-dessus)';
+const desL=d=>d===1?'enfant':d===2?'petit-enfant':d===3?'arrière-petit-enfant':'descendant ('+d+' générations)';
+const ancs=k=>{const m=new Map([[k,0]]);let f=[k];while(f.length){const n=[];f.forEach(x=>par(x).forEach(p=>{if(!m.has(p)){m.set(p,m.get(x)+1);n.push(p)}}));f=n}return m};
+function sang(k,moi){const A=ancs(moi),B=ancs(k);
+ if(k===moi)return 'personne choisie';
+ if(A.has(k))return ascL(A.get(k));
+ if(B.has(moi))return desL(B.get(moi));
+ let best=null;A.forEach((a,c)=>{if(B.has(c)){const b=B.get(c);if(!best||a+b<best[0]+best[1])best=[a,b,c]}});
+ if(!best)return null;const [a,b,c]=best;
+ if(a===1&&b===1)return 'frère ou sœur';
+ if(b===1)return a===2?'oncle ou tante':a===3?'grand-oncle ou grand-tante':a===4?'arrière-grand-oncle ou -tante':'oncle ou tante éloigné(e)';
+ if(a===1)return b===2?'neveu ou nièce':b===3?'petit-neveu ou petite-nièce':b===4?'arrière-petit-neveu ou -nièce':'descendant d’un frère ou d’une sœur';
+ const n=Math.min(a,b)-1,e=Math.abs(a-b);
+ return (n===1?'cousin(e) germain(e)':n===2?'cousin(e) issu(e) de germains':'cousin(e) éloigné(e) (au '+(n+1)+'e degré)')+(e?', décalé(e) de '+e+' génération'+(e>1?'s':''):'')+' — ancêtre commun : '+nom(c);}
+function lien(k){const moi=MOI;let r=sang(k,moi);if(r)return r;
+ if(conj(moi).includes(k))return 'conjoint(e)';
+ for(const c of conj(k)){const q=sang(c,moi);if(q)return 'conjoint(e) de '+nom(c)+' ('+q+')'}
+ for(const c of conj(moi)){const q=sang(k,c);if(q)return q+' de '+nom(c)+', conjoint(e)'}
+ return 'aucun lien trouvé dans l’arbre'}
+function notes(){const o={};try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('vall.note.')&&localStorage.getItem(n))o[n.slice(10)]=localStorage.getItem(n)}}catch(e){}Object.keys(MEM).forEach(n=>{if(n.startsWith('vall.note.')&&MEM[n])o[n.slice(10)]=MEM[n]});return o}
+function envoyer(txt,m){const t='Correction — arbre Vallarcher '+ICI+'\n\n'+txt;
+ const cp=()=>{try{navigator.clipboard.writeText(t).then(()=>m('Copié : colle-le dans la conversation avec Claude.'),()=>m(t))}catch(e){m(t)}};
+ if(navigator.share)navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
+function noteUI(k,box){const cle='vall.note.'+k;
+ const v=()=>sto.g(cle)||'';
+ const rendu=()=>{const t=v();box.innerHTML=t?'<div class="nt">'+esc(t).replace(/\n/g,'<br>')+'</div><button data-a="e">✏️ Modifier</button><button data-a="s">📤 Envoyer</button>':'<button data-a="e">📝 Ajouter une note ou une correction</button>';
+  box.onclick=e=>{const a=e.target.dataset.a;if(a==='e')edit();if(a==='s')envoyer('Fiche : '+nom(k)+' ('+k+')\n'+v(),msg)}};
+ const msg=t=>{box.insertAdjacentHTML('beforeend','<div class="nt">'+esc(t)+'</div>')};
+ const edit=()=>{box.innerHTML='<textarea rows="3" placeholder="Ta note ou ta correction pour cette fiche"></textarea><button data-a="v">Enregistrer</button><button data-a="x">Annuler</button>';
+  const ta=box.querySelector('textarea');ta.value=v();ta.focus();
+  box.onclick=e=>{const a=e.target.dataset.a;if(a==='v'){sto.s(cle,ta.value.trim());rendu()}if(a==='x')rendu()}};
+ rendu()}
 function hit(px,py){const u=(px-x)/s,v=(py-y)/s;return BX.findIndex(b=>u>=b[0]&&u<=b[0]+b[2]&&v>=b[1]&&v<=b[1]+b[3])}
 // 1 doigt = déplacer, 2 doigts = zoomer. On relit la liste des doigts posés à chaque fois : aucun doigt « fantôme ».
 function gestes(el,bouge,zoomer,tape){
@@ -197,7 +234,14 @@ st2.textContent=`.p .res{display:none!important}
 document.head.appendChild(st2);
 const onglets=add('div','onglets','<button>Roue</button><button>Liste</button><button>Arbre complet</button><button>Ma lignée</button><button id="moibtn" aria-label="Changer de personne" title="Changer de personne">👤</button>');
 const cpt=add('div','cpt');cpt.hidden=true;
-const stc=document.createElement('style');stc.textContent=`#cpt{position:fixed;left:0;right:0;top:calc(88px + env(safe-area-inset-top));text-align:center;font:600 13px system-ui;color:var(--ink);z-index:4;pointer-events:none;padding:3px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+const imp=add('button','imp','📄 PDF');imp.hidden=true;
+imp.onclick=()=>{const sv=vue.querySelector('svg'),tr=g.getAttribute('transform'),vb=sv.getAttribute('viewBox');
+ const st=document.createElement('style');st.id='pr';st.textContent='@page{size:A4 '+(bw>bh?'landscape':'portrait')+';margin:10mm}';document.head.appendChild(st);
+ g.removeAttribute('transform');sv.setAttribute('viewBox',bx+' '+by+' '+bw+' '+bh);document.body.classList.add('imprime');
+ const fin=()=>{document.body.classList.remove('imprime');sv.removeAttribute('viewBox');if(vb)sv.setAttribute('viewBox',vb);g.setAttribute('transform',tr);st.remove();removeEventListener('afterprint',fin)};
+ addEventListener('afterprint',fin);setTimeout(()=>print(),100)};
+const stc=document.createElement('style');stc.textContent=`@media print{body.imprime>*{display:none!important}body.imprime #vue,body.imprime #cpt{display:block!important;position:static!important;inset:auto!important;background:#fff}body.imprime #vue svg{width:100%;height:auto;max-height:260mm}body.imprime #cpt{font-size:14px;color:#000;text-align:left;margin:0 0 6px}html,body{overflow:visible!important;height:auto!important}}
+#cpt{position:fixed;left:0;right:0;top:calc(88px + env(safe-area-inset-top));text-align:center;font:600 13px system-ui;color:var(--ink);z-index:4;pointer-events:none;padding:3px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
 #choix{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
 #choix[hidden]{display:none}#choix .ch-h{display:flex;justify-content:space-between;align-items:center;font:700 17px system-ui;padding:4px 0 8px}
 #choix input{font:16px system-ui;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:var(--card);color:var(--ink);margin-bottom:6px}
@@ -219,7 +263,7 @@ function dessineRoue(){construire(centre);rg.innerHTML=svgRoue(false)}
 function voir(v){vueActive=v;hide();const AR=v==='arbre'||v==='lignee';document.getElementById('leg').hidden=!AR;vue.style.visibility=AR?'':'hidden';roue.hidden=v!=='roue';vfam.hidden=v!=='fam';vliste.hidden=v!=='liste';
  [...onglets.children].forEach((b,i)=>b.classList.toggle('on',i===['roue','liste','arbre','lignee'].indexOf(v)));
  bar.children[0].hidden=v==='liste';bar.children[0].textContent=AR?'Tout voir':'Recadrer';
- if(AR){const L=v==='lignee';cpt.hidden=!L;if(L)lignee();else{g.innerHTML=D.svg;BX=D.boxes;[bx,by,bw,bh]=D.box;all()}}}
+ if(AR){const L=v==='lignee';cpt.hidden=!L;imp.hidden=!L;if(L)lignee();else{g.innerHTML=D.svg;BX=D.boxes;[bx,by,bw,bh]=D.box;all()}}}
 function ouvrirPers(k){const u=unions(k).sort((a,b)=>b.k.length-a.k.length);u.length?ouvrir(u[0],k):show(IK(k))}
 const carte=k=>`<button class="pers" data-p="${k}">${esc(nom(k))}<small>${dates(k)}</small></button>`;
 // vue famille : un arbre classique (parents, couple et fratries, enfants)
@@ -333,7 +377,7 @@ function lignee(){const k=MOI;g.innerHTML='';cpt.textContent='Chargement de la l
   cpt.textContent='Ligne directe de '+(k==='ro'?'Romuald':prenom(k))+' : '+(d.anc+1+d.desc)+' membres ('+d.anc+' ancêtre'+(d.anc>1?'s':'')+(d.desc?', '+d.desc+' descendant'+(d.desc>1?'s':''):', aucun descendant connu')+')';all()};
  CACHEL[k]?ok(CACHEL[k]):fetch('lignee/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CACHEL[k]=d;ok(d)}).catch(()=>{if(vueActive==='lignee'&&k===MOI)cpt.textContent='Lignée indisponible hors connexion : ouvre-la une fois avec du réseau.'})}
 const choix=add('div','choix');choix.hidden=true;
-choix.innerHTML='<div class="ch-h"><span>Choisir la personne</span></div><input type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom"><div class="ch-l"></div><div class="ch-f"><button id="ch-no">Annuler</button><button id="ch-ok">Valider</button></div>';
+choix.innerHTML='<div class="ch-h"><span>Choisir la personne</span><button id="ch-nt" class="ch-s" style="font-size:14px;color:var(--ink)"></button></div><input type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom"><div class="ch-l"></div><div class="ch-f"><button id="ch-no">Annuler</button><button id="ch-ok">Valider</button></div>';
 let sel=MOI;
 const cle=k=>sans(patro(k)+' '+prenoms(k));
 const TOUS=D.keys.slice().sort((a,b)=>cle(a)<cle(b)?-1:1);
@@ -346,18 +390,21 @@ choix.addEventListener('click',e=>{const s=e.target.closest('[data-s]');
  if(s){e.stopPropagation();const k=s.dataset.s;FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[...FAV,k];sto.s('vall.fav',JSON.stringify(FAV));rempliChoix();return}
  const r=e.target.closest('[data-k]');if(r){sel=r.dataset.k;rempliChoix()}});
 choix.querySelector('input').addEventListener('input',rempliChoix);
-function ouvrirChoix(){sel=MOI;choix.querySelector('input').value='';choix.hidden=false;rempliChoix();
+function majNt(){const n=Object.keys(notes()).length,b=choix.querySelector('#ch-nt');b.textContent=n?'📤 Mes notes ('+n+')':'';b.hidden=!n}
+choix.querySelector('#ch-nt').onclick=()=>{const o=notes(),t=Object.keys(o).filter(ex).map(k=>'• '+nom(k)+' ('+k+') : '+o[k]).join('\n');envoyer(t,m=>alert(m))};
+function ouvrirChoix(){majNt();sel=MOI;choix.querySelector('input').value='';choix.hidden=false;rempliChoix();
  const r=choix.querySelector('.ch-r.sel');if(r)r.scrollIntoView({block:'center'})}
 choix.querySelector('#ch-no').onclick=()=>choix.hidden=true;
 choix.querySelector('#ch-ok').onclick=()=>{choix.hidden=true;appliquer(sel)};
-function appliquer(k){MOI=k;sto.s('vall.moi',k);centre={p:[k]};hide();
+function charge(k){if(!CACHEL[k])fetch('lignee/'+k+'.json').then(r=>r.ok?r.json():0).then(d=>{if(d)CACHEL[k]=d}).catch(()=>{})}
+function appliquer(k){charge(k);MOI=k;sto.s('vall.moi',k);centre={p:[k]};hide();
  onglets.children[3].textContent=k==='ro'?'Ma lignée':'Lignée';retour.textContent=k==='ro'?'Revenir à moi':'Revenir à '+prenom(k);
  dessineRoue();majProche();const v=vueActive==='fam'?'roue':vueActive;voir(v);if(v==='roue')ajuste()}
 const retour=add('button','moi2',MOI==='ro'?'Revenir à moi':'Revenir à '+prenom(MOI));retour.className='b';retour.style.cssText='position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:3';
 retour.onclick=()=>{centre={p:[MOI]};dessineRoue();voir('roue');ajuste()};
 const voir0=voir;voir=v=>{voir0(v);retour.hidden=!(v==='roue'&&centre.p.join()!==MOI)};
 [...onglets.children].forEach((b,i)=>b.onclick=()=>voir(['roue','liste','arbre','lignee'][i]));
-document.getElementById('moibtn').onclick=ouvrirChoix;
+document.getElementById('moibtn').onclick=ouvrirChoix;setTimeout(()=>charge(MOI),2500);
 onglets.children[3].textContent=MOI==='ro'?'Ma lignée':'Lignée';
 bar.children[0].onclick=()=>{hide();vueActive==='roue'?ajuste():vueActive==='fam'?fajuste():all()};
 const b3o=bar.children[1],anc3=b3o.onclick;b3o.onclick=()=>{anc3();const o=main.classList.contains('open');onglets.hidden=o;
@@ -368,7 +415,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.26';let maj;
+const ICI='11.27';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
