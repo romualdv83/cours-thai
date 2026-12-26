@@ -22,7 +22,7 @@ main{display:none}main.open{display:block;position:fixed;inset:0;overflow:auto;b
 document.head.appendChild(style);
 const add=(tag,id,h)=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=h||'';document.body.appendChild(e);return e};
 const vue=add('div','vue',`<svg xmlns="http://www.w3.org/2000/svg" aria-label="Arbre généalogique complet"><g>${D.svg}</g></svg>`);
-add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.33</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
+add('div','titre',`Famille VALLARCHER · ${D.keys.length} membres<small><b>version 11.34</b><span id="leg" hidden><i style="background:var(--V);border-radius:50%"></i>vérifié<i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--V);border-radius:50%"></i>famille</span></small>`);
 const fiche=add('div','fiche');
 const bar=add('div','','<button>Tout voir</button><button>Preuves</button><button>Métiers · Lieux · Prénoms</button>');bar.className='barre';
 const g=vue.querySelector('g');let BX=D.boxes,bx,by,bw,bh;[bx,by,bw,bh]=D.box;
@@ -38,14 +38,15 @@ function show(i){const [s,h]=D.fiches[i];fiche.innerHTML=`<div class="p">${h}</d
  fiche.firstChild.style.borderTopColor=s==='V'?'var(--V)':s==='P'?'#c2410c':'var(--F)';fiche.style.display='block';fiche.lastChild.onclick=hide
  const r=D.refs[i];if(r.length){const a=document.createElement('a');a.href='#';a.className='pv';a.textContent='📄 Voir '+(r.length>1?'les '+r.length+' preuves':'la preuve');
   a.onclick=e=>{e.preventDefault();preuves(r)};fiche.firstChild.appendChild(a)}
- const k=D.keys[i],p=fiche.firstChild,L=document.createElement('p');L.className='lien';L.innerHTML='<b>Lien :</b> '+esc(lien(k));p.appendChild(L);
+ const k=D.keys[i],p=fiche.firstChild,L=document.createElement('p');L.className='lien';L.innerHTML='<b>Par rapport à '+(MOI==='ro'?'moi':esc(prenom(MOI)))+' :</b> '+esc(lien(k));p.appendChild(L);
  const nb=document.createElement('div');nb.className='note';p.appendChild(nb);noteUI(k,nb)}
 function preuves(r){hide();if(!main.classList.contains('open'))bar.children[1].click();
  main.querySelectorAll('li').forEach(l=>l.classList.toggle('ici',r.includes(+l.id.slice(1))));
  main.querySelector('#p'+Math.min(...r)).scrollIntoView({block:'center'})}
 const hide=()=>fiche.style.display='none';
-const ascL=d=>d===1?'parent':d===2?'grand-parent':d===3?'arrière-grand-parent':d===4?'trisaïeul ou trisaïeule':'ancêtre direct ('+d+' générations au-dessus)';
-const desL=d=>d===1?'enfant':d===2?'petit-enfant':d===3?'arrière-petit-enfant':'descendant ('+d+' générations)';
+const AR=n=>'arrière-'.repeat(Math.max(0,n));
+const ascL=d=>d===1?'parent':AR(d-2)+'grand-parent'+(d>=4?' ('+d+' générations au-dessus)':'');
+const desL=d=>d===1?'enfant':AR(d-2)+'petit-enfant'+(d>=4?' ('+d+' générations en dessous)':'');
 const ancs=k=>{const m=new Map([[k,0]]);let f=[k];while(f.length){const n=[];f.forEach(x=>par(x).forEach(p=>{if(!m.has(p)){m.set(p,m.get(x)+1);n.push(p)}}));f=n}return m};
 function sang(k,moi){const A=ancs(moi),B=ancs(k);
  if(k===moi)return 'personne choisie';
@@ -54,8 +55,8 @@ function sang(k,moi){const A=ancs(moi),B=ancs(k);
  let best=null;A.forEach((a,c)=>{if(B.has(c)){const b=B.get(c);if(!best||a+b<best[0]+best[1])best=[a,b,c]}});
  if(!best)return null;const [a,b,c]=best;
  if(a===1&&b===1)return 'frère ou sœur';
- if(b===1)return a===2?'oncle ou tante':a===3?'grand-oncle ou grand-tante':a===4?'arrière-grand-oncle ou -tante':'oncle ou tante éloigné(e)';
- if(a===1)return b===2?'neveu ou nièce':b===3?'petit-neveu ou petite-nièce':b===4?'arrière-petit-neveu ou -nièce':'descendant d’un frère ou d’une sœur';
+ if(b===1)return a===2?'oncle ou tante':AR(a-3)+'grand-oncle ou '+AR(a-3)+'grand-tante';
+ if(a===1)return b===2?'neveu ou nièce':AR(b-3)+'petit-neveu ou '+AR(b-3)+'petite-nièce';
  const n=Math.min(a,b)-1,e=Math.abs(a-b);
  return (n===1?'cousin(e) germain(e)':n===2?'cousin(e) issu(e) de germains':'cousin(e) éloigné(e) (au '+(n+1)+'e degré)')+(e?', décalé(e) de '+e+' génération'+(e>1?'s':''):'')+' — ancêtre commun : '+nom(c);}
 function lien(k){const moi=MOI;let r=sang(k,moi);if(r)return r;
@@ -421,7 +422,7 @@ dessineRoue();voir('roue');ajuste();
 })();
 
 // nouvelle version en ligne ? on le signale
-const ICI='11.33';let maj;
+const ICI='11.34';let maj;
 async function verifie(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();
  if(n===ICI||!/^[0-9.]+$/.test(n))return;
  if(!maj){maj=document.createElement('button');maj.id='maj';document.body.appendChild(maj)}
